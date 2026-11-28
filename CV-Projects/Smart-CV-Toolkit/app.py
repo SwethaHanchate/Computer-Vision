@@ -55,6 +55,20 @@ from src.image_filtering import (
     apply_high_boost_filtering,
 )
 
+
+from src.edge_detection import (
+    apply_sobel,
+    apply_prewitt,
+    apply_scharr,
+    apply_laplacian,
+    apply_canny,
+    calculate_gradient_magnitude,
+    calculate_gradient_direction,
+    apply_non_maximum_suppression,
+    apply_edge_thresholding,
+    create_edge_overlay,
+)
+
 st.set_page_config(page_title="Smart CV Toolkit", page_icon="📷", layout="wide")
 
 st.title("Smart CV Toolkit")
@@ -847,6 +861,376 @@ elif page == "Image Processing":
                             "High-Boost Filtered Image",
                             "highboost_filtered_image.png",
                         )
+
+            # 7. Edge Detection
+            with st.expander("7. Edge Detection"):
+
+                edge_type = st.selectbox(
+                    "Select Edge Detection Technique",
+                    [
+                        "Sobel",
+                        "Prewitt",
+                        "Scharr",
+                        "Laplacian",
+                        "Canny",
+                        "Gradient Magnitude",
+                        "Gradient Direction",
+                        "Non-Maximum Suppression",
+                        "Edge Thresholding",
+                        "Edge Overlay",
+                    ],
+                    key="edge_type",
+                )
+
+                # Sobel
+                if edge_type == "Sobel":
+
+                    direction = st.selectbox(
+                        "Direction",
+                        ["x", "y", "combined"],
+                        key="sobel_direction",
+                    )
+
+                    kernel_size = st.selectbox(
+                        "Kernel Size",
+                        [3, 5, 7],
+                        key="sobel_kernel",
+                    )
+
+                    if st.button("Apply Sobel", key="apply_sobel"):
+                        try:
+                            result = apply_sobel(
+                                image,
+                                direction=direction,
+                                kernel_size=kernel_size,
+                            )
+
+                            display_result(
+                                result,
+                                "Sobel Edge Detection",
+                                "sobel_edges.png",
+                            )
+                        except ValueError as error:
+                            st.error(str(error))
+
+                # Prewitt
+                elif edge_type == "Prewitt":
+
+                    direction = st.selectbox(
+                        "Direction",
+                        ["x", "y", "combined"],
+                        key="prewitt_direction",
+                    )
+
+                    if st.button("Apply Prewitt", key="apply_prewitt"):
+                        try:
+                            result = apply_prewitt(
+                                image,
+                                direction=direction,
+                            )
+
+                            display_result(
+                                result,
+                                "Prewitt Edge Detection",
+                                "prewitt_edges.png",
+                            )
+                        except ValueError as error:
+                            st.error(str(error))
+
+                # Scharr
+                elif edge_type == "Scharr":
+
+                    direction = st.selectbox(
+                        "Direction",
+                        ["x", "y", "combined"],
+                        key="scharr_direction",
+                    )
+
+                    if st.button("Apply Scharr", key="apply_scharr"):
+                        try:
+                            result = apply_scharr(
+                                image,
+                                direction=direction,
+                            )
+
+                            display_result(
+                                result,
+                                "Scharr Edge Detection",
+                                "scharr_edges.png",
+                            )
+                        except ValueError as error:
+                            st.error(str(error))
+
+                # Laplacian
+                elif edge_type == "Laplacian":
+
+                    kernel_size = st.selectbox(
+                        "Kernel Size",
+                        [3, 5, 7],
+                        key="laplacian_edge_kernel",
+                    )
+
+                    if st.button("Apply Laplacian", key="apply_laplacian_edge"):
+                        try:
+                            result = apply_laplacian(
+                                image,
+                                kernel_size=kernel_size,
+                            )
+
+                            display_result(
+                                result,
+                                "Laplacian Edge Detection",
+                                "laplacian_edges.png",
+                            )
+                        except ValueError as error:
+                            st.error(str(error))
+
+                # Canny
+                elif edge_type == "Canny":
+
+                    col1, col2 = st.columns(2)
+
+                    with col1:
+                        threshold1 = st.slider(
+                            "Lower Threshold",
+                            0,
+                            255,
+                            50,
+                            key="canny_threshold1",
+                        )
+
+                    with col2:
+                        threshold2 = st.slider(
+                            "Upper Threshold",
+                            0,
+                            255,
+                            150,
+                            key="canny_threshold2",
+                        )
+
+                    aperture_size = st.selectbox(
+                        "Sobel Kernel Size",
+                        [3, 5, 7],
+                        key="canny_aperture",
+                    )
+
+                    use_l2_gradient = st.checkbox(
+                        "Use L2 Gradient",
+                        value=False,
+                        key="canny_l2",
+                    )
+
+                    if st.button("Apply Canny", key="apply_canny"):
+                        try:
+                            if threshold2 <= threshold1:
+                                st.error("Upper threshold must be greater than lower threshold.")
+                            else:
+                                result = apply_canny(
+                                    image,
+                                    threshold1=threshold1,
+                                    threshold2=threshold2,
+                                    aperture_size=aperture_size,
+                                    use_l2_gradient=use_l2_gradient,
+                                )
+
+                                display_result(
+                                    result,
+                                    "Canny Edge Detection",
+                                    "canny_edges.png",
+                                )
+                        except ValueError as error:
+                            st.error(str(error))
+
+                # Gradient Magnitude
+                elif edge_type == "Gradient Magnitude":
+
+                    kernel_size = st.selectbox(
+                        "Kernel Size",
+                        [3, 5, 7],
+                        key="gradient_magnitude_kernel",
+                    )
+
+                    if st.button(
+                        "Calculate Gradient Magnitude",
+                        key="apply_gradient_magnitude",
+                    ):
+                        try:
+                            result = calculate_gradient_magnitude(
+                                image,
+                                kernel_size=kernel_size,
+                            )
+
+                            display_result(
+                                result,
+                                "Gradient Magnitude",
+                                "gradient_magnitude.png",
+                            )
+                        except ValueError as error:
+                            st.error(str(error))
+
+                # Gradient Direction
+                elif edge_type == "Gradient Direction":
+
+                    kernel_size = st.selectbox(
+                        "Kernel Size",
+                        [3, 5, 7],
+                        key="gradient_direction_kernel",
+                    )
+
+                    if st.button(
+                        "Calculate Gradient Direction",
+                        key="apply_gradient_direction",
+                    ):
+                        try:
+                            direction = calculate_gradient_direction(
+                                image,
+                                kernel_size=kernel_size,
+                            )
+
+                            # Normalize angles for image visualization
+                            result = cv2.normalize(
+                                direction,
+                                None,
+                                0,
+                                255,
+                                cv2.NORM_MINMAX,
+                            ).astype(np.uint8)
+
+                            display_result(
+                                result,
+                                "Gradient Direction (Normalized)",
+                                "gradient_direction.png",
+                            )
+
+                            st.caption(
+                                "Gradient direction is calculated in degrees. "
+                                "The displayed image is normalized for visualization."
+                            )
+
+                        except ValueError as error:
+                            st.error(str(error))
+
+                # Non-Maximum Suppression
+                elif edge_type == "Non-Maximum Suppression":
+
+                    kernel_size = st.selectbox(
+                        "Kernel Size",
+                        [3, 5, 7],
+                        key="nms_kernel",
+                    )
+
+                    if st.button(
+                        "Apply Non-Maximum Suppression",
+                        key="apply_nms",
+                    ):
+                        try:
+                            result = apply_non_maximum_suppression(
+                                image,
+                                kernel_size=kernel_size,
+                            )
+
+                            display_result(
+                                result,
+                                "Non-Maximum Suppression",
+                                "nms_edges.png",
+                            )
+                        except ValueError as error:
+                            st.error(str(error))
+
+                # Edge Thresholding
+                elif edge_type == "Edge Thresholding":
+
+                    threshold = st.slider(
+                        "Threshold Value",
+                        0,
+                        255,
+                        50,
+                        key="edge_threshold",
+                    )
+
+                    if st.button(
+                        "Apply Edge Thresholding",
+                        key="apply_edge_threshold",
+                    ):
+                        try:
+                            gradient = calculate_gradient_magnitude(image)
+
+                            result = apply_edge_thresholding(
+                                gradient,
+                                threshold=threshold,
+                            )
+
+                            display_result(
+                                result,
+                                "Thresholded Edges",
+                                "thresholded_edges.png",
+                            )
+                        except ValueError as error:
+                            st.error(str(error))
+
+                # Edge Overlay
+                elif edge_type == "Edge Overlay":
+
+                    col1, col2 = st.columns(2)
+
+                    with col1:
+                        threshold1 = st.slider(
+                            "Lower Threshold",
+                            0,
+                            255,
+                            50,
+                            key="overlay_threshold1",
+                        )
+
+                    with col2:
+                        threshold2 = st.slider(
+                            "Upper Threshold",
+                            0,
+                            255,
+                            150,
+                            key="overlay_threshold2",
+                        )
+
+                    edge_color = st.selectbox(
+                        "Edge Color",
+                        ["Red", "Green", "Blue"],
+                        key="overlay_edge_color",
+                    )
+
+                    color_options = {
+                        "Red": (0, 0, 255),
+                        "Green": (0, 255, 0),
+                        "Blue": (255, 0, 0),
+                    }
+
+                    if st.button(
+                        "Apply Edge Overlay",
+                        key="apply_edge_overlay",
+                    ):
+                        try:
+                            if threshold2 <= threshold1:
+                                st.error("Upper threshold must be greater than lower threshold.")
+                            else:
+                                edges = apply_canny(
+                                    image,
+                                    threshold1=threshold1,
+                                    threshold2=threshold2,
+                                )
+
+                                result = create_edge_overlay(
+                                    image,
+                                    edges,
+                                    color=color_options[edge_color],
+                                )
+
+                                display_result(
+                                    result,
+                                    "Edge Overlay",
+                                    "edge_overlay.png",
+                                )
+                        except ValueError as error:
+                            st.error(str(error))
+
 
 elif page == "Video Processing":
 
