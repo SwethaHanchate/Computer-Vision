@@ -43,6 +43,18 @@ from src.image_histogram import (
     create_rgb_histogram,
 )
 
+
+from src.image_filtering import (
+    apply_mean_filter,
+    apply_gaussian_filter,
+    apply_median_filter,
+    apply_bilateral_filter,
+    apply_basic_sharpening,
+    apply_laplacian_sharpening,
+    apply_unsharp_masking,
+    apply_high_boost_filtering,
+)
+
 st.set_page_config(page_title="Smart CV Toolkit", page_icon="📷", layout="wide")
 
 st.title("Smart CV Toolkit")
@@ -618,6 +630,223 @@ elif page == "Image Processing":
                         st.pyplot(histogram_fig)
                         plt.close(histogram_fig)
 
+            # 6. Image Filtering
+            with st.expander("6. Image Filtering"):
+
+                filter_type = st.selectbox(
+                    "Select Filtering Technique",
+                    [
+                        "Mean Filter",
+                        "Gaussian Filter",
+                        "Median Filter",
+                        "Bilateral Filter",
+                        "Basic Sharpening",
+                        "Laplacian Sharpening",
+                        "Unsharp Masking",
+                        "High-Boost Filtering",
+                    ],
+                    key="filter_type",
+                )
+
+                # Mean Filter
+                if filter_type == "Mean Filter":
+                    kernel_size = st.selectbox(
+                        "Kernel Size",
+                        [3, 5, 7, 9],
+                        index=1,
+                        key="mean_kernel",
+                    )
+
+                    if st.button("Apply Mean Filter", key="apply_mean"):
+                        result = apply_mean_filter(image, kernel_size)
+                        display_result(
+                            result,
+                            "Mean Filtered Image",
+                            "mean_filtered_image.png",
+                        )
+
+                # Gaussian Filter
+                elif filter_type == "Gaussian Filter":
+                    kernel_size = st.selectbox(
+                        "Kernel Size",
+                        [3, 5, 7, 9],
+                        index=1,
+                        key="gaussian_kernel",
+                    )
+
+                    sigma = st.slider(
+                        "Sigma",
+                        0.0,
+                        5.0,
+                        0.0,
+                        step=0.5,
+                        key="gaussian_sigma",
+                    )
+
+                    if st.button("Apply Gaussian Filter", key="apply_gaussian"):
+                        result = apply_gaussian_filter(
+                            image,
+                            kernel_size,
+                            sigma,
+                        )
+                        display_result(
+                            result,
+                            "Gaussian Filtered Image",
+                            "gaussian_filtered_image.png",
+                        )
+
+                # Median Filter
+                elif filter_type == "Median Filter":
+                    kernel_size = st.selectbox(
+                        "Kernel Size",
+                        [3, 5, 7, 9],
+                        index=1,
+                        key="median_kernel",
+                    )
+
+                    if st.button("Apply Median Filter", key="apply_median"):
+                        result = apply_median_filter(image, kernel_size)
+                        display_result(
+                            result,
+                            "Median Filtered Image",
+                            "median_filtered_image.png",
+                        )
+
+                # Bilateral Filter
+                elif filter_type == "Bilateral Filter":
+                    diameter = st.slider(
+                        "Filter Diameter",
+                        1,
+                        15,
+                        9,
+                        step=2,
+                        key="bilateral_diameter",
+                    )
+
+                    sigma_color = st.slider(
+                        "Sigma Color",
+                        10,
+                        150,
+                        75,
+                        key="bilateral_sigma_color",
+                    )
+
+                    sigma_space = st.slider(
+                        "Sigma Space",
+                        10,
+                        150,
+                        75,
+                        key="bilateral_sigma_space",
+                    )
+
+                    if st.button("Apply Bilateral Filter", key="apply_bilateral"):
+                        result = apply_bilateral_filter(
+                            image,
+                            diameter,
+                            sigma_color,
+                            sigma_space,
+                        )
+                        display_result(
+                            result,
+                            "Bilateral Filtered Image",
+                            "bilateral_filtered_image.png",
+                        )
+
+                # Basic Sharpening
+                elif filter_type == "Basic Sharpening":
+                    if st.button(
+                        "Apply Basic Sharpening",
+                        key="apply_basic_sharpen",
+                    ):
+                        result = apply_basic_sharpening(image)
+                        display_result(
+                            result,
+                            "Basic Sharpened Image",
+                            "basic_sharpened_image.png",
+                        )
+
+                # Laplacian Sharpening
+                elif filter_type == "Laplacian Sharpening":
+                    if st.button(
+                        "Apply Laplacian Sharpening",
+                        key="apply_laplacian",
+                    ):
+                        result = apply_laplacian_sharpening(image)
+                        display_result(
+                            result,
+                            "Laplacian Sharpened Image",
+                            "laplacian_sharpened_image.png",
+                        )
+
+                # Unsharp Masking
+                elif filter_type == "Unsharp Masking":
+                    strength = st.slider(
+                        "Sharpening Strength",
+                        0.1,
+                        3.0,
+                        1.5,
+                        step=0.1,
+                        key="unsharp_strength",
+                    )
+
+                    sigma = st.slider(
+                        "Gaussian Sigma",
+                        0.1,
+                        5.0,
+                        1.0,
+                        step=0.1,
+                        key="unsharp_sigma",
+                    )
+
+                    if st.button(
+                        "Apply Unsharp Masking",
+                        key="apply_unsharp",
+                    ):
+                        result = apply_unsharp_masking(
+                            image,
+                            strength,
+                            sigma,
+                        )
+                        display_result(
+                            result,
+                            "Unsharp Masked Image",
+                            "unsharp_masked_image.png",
+                        )
+
+                # High-Boost Filtering
+                elif filter_type == "High-Boost Filtering":
+                    boost_factor = st.slider(
+                        "Boost Factor",
+                        1.0,
+                        4.0,
+                        1.5,
+                        step=0.1,
+                        key="highboost_factor",
+                    )
+
+                    sigma = st.slider(
+                        "Gaussian Sigma",
+                        0.1,
+                        5.0,
+                        1.0,
+                        step=0.1,
+                        key="highboost_sigma",
+                    )
+
+                    if st.button(
+                        "Apply High-Boost Filtering",
+                        key="apply_highboost",
+                    ):
+                        result = apply_high_boost_filtering(
+                            image,
+                            boost_factor,
+                            sigma,
+                        )
+                        display_result(
+                            result,
+                            "High-Boost Filtered Image",
+                            "highboost_filtered_image.png",
+                        )
 
 elif page == "Video Processing":
 
