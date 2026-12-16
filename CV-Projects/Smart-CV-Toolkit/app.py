@@ -69,6 +69,9 @@ from src.edge_detection import (
     create_edge_overlay,
 )
 
+
+from src.thresholding import apply_threshold, apply_otsu_threshold, apply_adaptive_threshold
+
 st.set_page_config(page_title="Smart CV Toolkit", page_icon="📷", layout="wide")
 
 st.title("Smart CV Toolkit")
@@ -1231,6 +1234,68 @@ elif page == "Image Processing":
                         except ValueError as error:
                             st.error(str(error))
 
+            # 8. Thresholding and Binarization
+            with st.expander("8. Thresholding & Binarization"):
+
+                threshold_type = st.selectbox(
+                    "Select Thresholding Method",
+                    [
+                        "Manual Thresholding",
+                        "Otsu Thresholding",
+                        "Adaptive Mean",
+                        "Adaptive Gaussian",
+                    ],
+                    key="threshold_type",
+                )
+
+                gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+                if threshold_type == "Manual Thresholding":
+
+                    threshold_name = st.selectbox(
+                        "Threshold Type",
+                        ["Binary", "Binary Inverse", "Truncate", "To Zero", "To Zero Inverse"],
+                    )
+
+                    threshold_value = st.slider("Threshold Value", 0, 255, 127)
+
+                    threshold_types = {
+                        "Binary": cv2.THRESH_BINARY,
+                        "Binary Inverse": cv2.THRESH_BINARY_INV,
+                        "Truncate": cv2.THRESH_TRUNC,
+                        "To Zero": cv2.THRESH_TOZERO,
+                        "To Zero Inverse": cv2.THRESH_TOZERO_INV,
+                    }
+
+                    result = apply_threshold(
+                        gray_image,
+                        threshold_value=threshold_value,
+                        threshold_type=threshold_types[threshold_name],
+                    )
+
+                elif threshold_type == "Otsu Thresholding":
+
+                    result = apply_otsu_threshold(gray_image)
+
+                elif threshold_type in ["Adaptive Mean", "Adaptive Gaussian"]:
+
+                    method = (
+                        cv2.ADAPTIVE_THRESH_MEAN_C
+                        if threshold_type == "Adaptive Mean"
+                        else cv2.ADAPTIVE_THRESH_GAUSSIAN_C
+                    )
+
+                    block_size = st.slider("Block Size", 3, 51, 11, step=2)
+
+                    C = st.slider("Constant C", -20, 20, 2)
+
+                    result = apply_adaptive_threshold(
+                        gray_image, method=method, block_size=block_size, C=C
+                    )
+
+                display_result(
+                    result, f"Thresholding - {threshold_type}", "thresholding_output.png"
+                )
 
 elif page == "Video Processing":
 
