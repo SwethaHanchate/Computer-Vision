@@ -70,6 +70,19 @@ from src.edge_detection import (
 )
 
 
+from src.segmentation import (
+    create_binary_mask,
+    create_inverse_mask,
+    convert_to_hsv,
+    create_color_mask,
+    apply_mask,
+    create_mask_overlay,
+    extract_roi,
+    segment_watershed,
+    visualize_watershed_markers,
+    apply_grabcut,
+)
+
 from src.thresholding import apply_threshold, apply_otsu_threshold, apply_adaptive_threshold
 
 st.set_page_config(page_title="Smart CV Toolkit", page_icon="📷", layout="wide")
@@ -1296,6 +1309,150 @@ elif page == "Image Processing":
                 display_result(
                     result, f"Thresholding - {threshold_type}", "thresholding_output.png"
                 )
+
+            # 9. Image Segmentation
+            with st.expander("9. Image Segmentation"):
+
+                segmentation_method = st.selectbox(
+                    "Select Segmentation Method",
+                    [
+                        "Binary Mask",
+                        "Inverse Binary Mask",
+                        "HSV Color Segmentation",
+                        "Watershed Segmentation",
+                        "GrabCut Segmentation",
+                        "ROI Extraction",
+                    ],
+                    key="segmentation_method",
+                )
+
+                if segmentation_method == "Binary Mask":
+
+                    threshold_value = st.slider(
+                        "Threshold Value", 0, 255, 127, key="seg_binary_threshold"
+                    )
+
+                    mask = create_binary_mask(image, threshold_value)
+
+                    segmented_image = apply_mask(image, mask)
+
+                    display_result(mask, "Binary Segmentation Mask", "binary_mask.png")
+
+                    display_result(segmented_image, "Segmented Image", "binary_segmented.png")
+
+                elif segmentation_method == "Inverse Binary Mask":
+
+                    threshold_value = st.slider(
+                        "Threshold Value", 0, 255, 127, key="seg_inverse_threshold"
+                    )
+
+                    mask = create_inverse_mask(image, threshold_value)
+
+                    segmented_image = apply_mask(image, mask)
+
+                    display_result(mask, "Inverse Segmentation Mask", "inverse_mask.png")
+
+                    display_result(segmented_image, "Segmented Image", "inverse_segmented.png")
+
+                elif segmentation_method == "HSV Color Segmentation":
+
+                    st.subheader("HSV Range Selection")
+
+                    col1, col2, col3 = st.columns(3)
+
+                    with col1:
+                        lower_h = st.slider("Lower Hue", 0, 179, 0)
+                        upper_h = st.slider("Upper Hue", 0, 179, 10)
+
+                    with col2:
+                        lower_s = st.slider("Lower Saturation", 0, 255, 100)
+                        upper_s = st.slider("Upper Saturation", 0, 255, 255)
+
+                    with col3:
+                        lower_v = st.slider("Lower Value", 0, 255, 100)
+                        upper_v = st.slider("Upper Value", 0, 255, 255)
+
+                    lower_bound = [lower_h, lower_s, lower_v]
+                    upper_bound = [upper_h, upper_s, upper_v]
+
+                    if all(l <= u for l, u in zip(lower_bound, upper_bound)):
+
+                        mask = create_color_mask(image, lower_bound, upper_bound)
+
+                        segmented_image = apply_mask(image, mask)
+
+                        overlay = create_mask_overlay(image, mask)
+
+                        display_result(mask, "HSV Color Mask", "hsv_mask.png")
+
+                        display_result(segmented_image, "Segmented Image", "hsv_segmented.png")
+
+                        display_result(overlay, "Segmentation Overlay", "hsv_overlay.png")
+
+                    else:
+                        st.warning("Lower HSV values must not exceed upper HSV values.")
+
+                elif segmentation_method == "Watershed Segmentation":
+
+                    result, markers = segment_watershed(image)
+
+                    marker_visualization = visualize_watershed_markers(markers)
+
+                    display_result(result, "Watershed Segmentation", "watershed_output.png")
+
+                    display_result(
+                        marker_visualization, "Watershed Markers", "watershed_markers.png"
+                    )
+
+                elif segmentation_method == "GrabCut Segmentation":
+
+                    height, width = image.shape[:2]
+
+                    st.write("Select the foreground region using a rectangle.")
+
+                    col1, col2 = st.columns(2)
+
+                    with col1:
+                        x = st.slider("X", 0, width - 1, int(width * 0.1))
+
+                        y = st.slider("Y", 0, height - 1, int(height * 0.1))
+
+                    with col2:
+                        rect_width = st.slider(
+                            "Rectangle Width", 1, width - x, max(1, int(width * 0.8))
+                        )
+
+                        rect_height = st.slider(
+                            "Rectangle Height", 1, height - y, max(1, int(height * 0.8))
+                        )
+
+                    rect = (x, y, rect_width, rect_height)
+
+                    result, mask = apply_grabcut(image, rect)
+
+                    st.image(mask, caption="GrabCut Mask")
+
+                    display_result(result, "GrabCut Segmentation", "grabcut.png")
+
+                elif segmentation_method == "ROI Extraction":
+
+                    height, width = image.shape[:2]
+
+                    st.write("Select the Region of Interest (ROI).")
+
+                    col1, col2 = st.columns(2)
+
+                    with col1:
+                        x = st.slider("ROI X", 0, width - 1, 0)
+                        y = st.slider("ROI Y", 0, height - 1, 0)
+
+                    with col2:
+                        roi_width = st.slider("ROI Width", 1, width - x, width // 2)
+                        roi_height = st.slider("ROI Height", 1, height - y, height // 2)
+
+                    roi = extract_roi(image, x, y, roi_width, roi_height)
+
+                    display_result(roi, "Extracted ROI", "roi.png")
 
 elif page == "Video Processing":
 
