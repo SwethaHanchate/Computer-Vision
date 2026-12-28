@@ -5,7 +5,7 @@ import numpy as np
 # Configuration
 # ==============================================================
 
-INPUT_IMAGE_PATH = "/Users/swethahanchate/Documents/Swetha/Work/Computer Vision/Practical/Computer-Vision/CV-Projects/Document-Scanner/Application/data/input/document.png"
+INPUT_IMAGE_PATH = "/Users/swethahanchate/Documents/Swetha/Work/Computer Vision/Practical/Computer-Vision/CV-Projects/Document-Scanner/Application/data/input/document1.png"
 TARGET_WIDTH = 1000
 
 
@@ -60,7 +60,18 @@ def detect_document_corners(image):
     contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     contours = sorted(contours, key=cv2.contourArea, reverse=True)
 
+    image_height, image_width = image.shape[:2]
+    image_area = image_height * image_width
+
+    # Minimum area required for a document candidate
+    min_area = 0.20 * image_area
+
     for contour in contours:
+        contour_area = cv2.contourArea(contour)
+
+        if contour_area < min_area:
+            continue
+
         perimeter = cv2.arcLength(contour, True)
         epsilon = 0.02 * perimeter
         approx = cv2.approxPolyDP(contour, epsilon, True)
