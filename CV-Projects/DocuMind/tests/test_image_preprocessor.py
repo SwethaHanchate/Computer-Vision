@@ -1,6 +1,13 @@
 import numpy as np
 import pytest
-from src.preprocessing.image_preprocessor import validate_image, resize_image, convert_color_space
+from src.preprocessing.image_preprocessor import (
+    validate_image,
+    resize_image,
+    convert_color_space,
+    apply_guassian_blur,
+    apply_median_blur,
+    apply_bilateral_filter,
+)
 
 """ 
 IMAGE VALIDATION
@@ -109,3 +116,89 @@ def test_grayscale_input_rejected():
 
     with pytest.raises(ValueError):
         convert_color_space(image, "GRAY")
+
+
+"""
+Noise Reduction
+"""
+
+
+### Gaussian Blur
+def test_gaussian_blur_output_shape():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+    result = apply_guassian_blur(image)
+    assert result.shape == image.shape
+
+
+def test_gaussian_blur_output_dtype():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+    result = apply_guassian_blur(image)
+    assert result.dtype == np.uint8
+
+
+def test_gaussian_blur_invalid_kernel():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+    with pytest.raises(ValueError):
+        apply_guassian_blur(image, kernel_size=(4, 4))
+
+
+def test_gaussian_blur_grayscale():
+    image = np.zeros((100, 100), dtype=np.uint8)
+    result = apply_guassian_blur(image)
+    assert result.shape == image.shape
+
+
+### Median Blur
+def test_median_blur_output_shape():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+    result = apply_median_blur(image)
+    assert result.shape == image.shape
+
+
+def test_median_blur_output_dtype():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+    result = apply_median_blur(image)
+    assert result.dtype == np.uint8
+
+
+def test_median_blur_invalid_kernel():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+    with pytest.raises(ValueError):
+        apply_median_blur(image, kernel_size=4)
+
+
+def test_median_blur_grayscale():
+    image = np.zeros((100, 100), dtype=np.uint8)
+    result = apply_median_blur(image)
+    assert result.shape == image.shape
+
+
+### Bilateral Filter
+def test_bilateral_filter_output_shape():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+
+    result = apply_bilateral_filter(image)
+
+    assert result.shape == image.shape
+
+
+def test_bilateral_filter_output_dtype():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+
+    result = apply_bilateral_filter(image)
+
+    assert result.dtype == np.uint8
+
+
+def test_bilateral_filter_invalid_diameter():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+
+    with pytest.raises(ValueError):
+        apply_bilateral_filter(image, diameter=0)
+
+
+def test_bilateral_filter_grayscale():
+    image = np.zeros((100, 100), dtype=np.uint8)
+
+    with pytest.raises(ValueError):
+        apply_bilateral_filter(image)

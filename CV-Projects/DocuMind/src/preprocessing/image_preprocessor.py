@@ -75,3 +75,40 @@ def convert_color_space(image, conversion):
         raise ValueError("Unsupported color conversion.")
     converted_image = cv2.cvtColor(image, conversions[conversion])
     return converted_image
+
+
+"""Noise Reduction"""
+
+
+def apply_guassian_blur(image, kernel_size=(5, 5)):
+    """
+    Reduce image noise using Gaussian blur.
+    """
+    validate_image(image)
+    if kernel_size[0] % 2 == 0 or kernel_size[1] % 2 == 0:
+        raise ValueError("Kernel dimensions must be odd.")
+    return cv2.GaussianBlur(image, kernel_size, sigmaX=0)
+
+
+def apply_median_blur(image, kernel_size=5):
+    """
+    Reduce salt-and-pepper noise using median filtering.
+    """
+    validate_image(image)
+    if kernel_size < 3 or kernel_size % 2 == 0:
+        raise ValueError("Kernel size must be an off number greater than or equal to 3.")
+    return cv2.medianBlur(image, kernel_size)
+
+
+def apply_bilateral_filter(image, diameter=9, sigma_color=75, sigma_space=75):
+    """
+    Reduce noise while preserving image edges.
+    """
+    validate_image(image)
+    if diameter <= 0:
+        raise ValueError("Diameter must be positive.")
+    if sigma_color <= 0 or sigma_space <= 0:
+        raise ValueError("Sigma values must be positive.")
+    if len(image.shape) != 3 or image.shape[2] != 3:
+        raise ValueError("Bilateral filtering requires a 3-channel image.")
+    return cv2.bilateralFilter(image, diameter, sigma_color, sigma_space)
