@@ -112,3 +112,15 @@ def apply_bilateral_filter(image, diameter=9, sigma_color=75, sigma_space=75):
     if len(image.shape) != 3 or image.shape[2] != 3:
         raise ValueError("Bilateral filtering requires a 3-channel image.")
     return cv2.bilateralFilter(image, diameter, sigma_color, sigma_space)
+
+
+"""Pixel Normalization"""
+
+
+def normalize_image(image):
+    """
+    Normalize image pixel values to the range 0-1.
+    """
+    validate_image(image)
+    normalized_image = image.astype(np.float32) / 255.0
+    return normalized_image

@@ -7,6 +7,7 @@ from src.preprocessing.image_preprocessor import (
     apply_guassian_blur,
     apply_median_blur,
     apply_bilateral_filter,
+    normalize_image,
 )
 
 """ 
@@ -202,3 +203,42 @@ def test_bilateral_filter_grayscale():
 
     with pytest.raises(ValueError):
         apply_bilateral_filter(image)
+
+
+"""
+PIXEL NORMALIZATION
+"""
+
+
+def test_normalization_output_range():
+    image = np.array([[[0, 128, 255]]], dtype=np.uint8)
+
+    result = normalize_image(image)
+
+    assert result.min() >= 0.0
+    assert result.max() <= 1.0
+
+
+def test_normalization_output_dtype():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+
+    result = normalize_image(image)
+
+    assert result.dtype == np.float32
+
+
+def test_normalization_preserves_shape():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+
+    result = normalize_image(image)
+
+    assert result.shape == image.shape
+
+
+def test_normalization_grayscale():
+    image = np.zeros((100, 100), dtype=np.uint8)
+
+    result = normalize_image(image)
+
+    assert result.shape == image.shape
+    assert result.dtype == np.float32
